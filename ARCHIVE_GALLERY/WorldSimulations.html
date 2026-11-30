@@ -1715,6 +1715,25 @@
         letter-spacing:1.3px;
       }
     }
+    /* Match the existing gallery's card widths even with only two entries. */
+    #sim-realms .gallery {
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    }
+    /* Match the existing gallery buttons: fill each card edge to edge. */
+    #sim-realms .gallery-btn img {
+      width:100%;
+      height:190px;
+      object-fit:cover;
+      object-position:center;
+    }
+    @media (max-width:700px) {
+      #sim-realms .gallery {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+      #sim-realms .gallery-btn img {
+        height:140px;
+      }
+    }
     /* ==================================================
              SIMULATION CATEGORY TABS
           ================================================== */
@@ -1953,6 +1972,7 @@
         <button class="sim-tab active" data-tab="intro" aria-label="Introduction">&nbsp;</button>
         <button class="sim-tab" data-tab="tools">Interactive Tools</button>  
         <button class="sim-tab" data-tab="physics">Physics And Limital Space</button>
+        <button class="sim-tab" data-tab="realms">Imagined Realms &amp; Idyllic Spaces</button>
         <button class="sim-tab" data-tab="science">Science Lab</button>
         <button class="sim-tab" data-tab="space">Space</button>
         <button class="sim-tab" data-tab="human">Human Body</button>
@@ -2113,6 +2133,25 @@
           <a href="../ARCHIVE_GALLERY/WorldSimulationsPrograms/Physics-Rose-Tarriot-Organ.html" class="gallery-btn">
             <span class="gallery-title">Rose Tarriot Organ </span>
             <img src="../ARCHIVE_GALLERY/WorldSimulationsPrograms/Lab_Buttons/Phys-Organ.png" alt="Template Puppets">
+          </a>
+
+        </div>
+      </div>
+
+      <!-- IMAGINED REALMS & IDYLLIC SPACES TAB -->
+      <div class="sim-panel" id="sim-realms">
+        <div class="gallery">
+
+          <!-- Ganesha's Temple -->
+          <a href="../ARCHIVE_GALLERY/WorldSimulationsPrograms/I.R.I.S_Ganeshas_Temple.html" class="gallery-btn">
+            <img src="../ARCHIVE_GALLERY/WorldSimulationsPrograms/Lab_Buttons/I.R.I.S_Temple.png" alt="Ganesha's Temple preview">
+            <span class="gallery-title">Ganesha’s Temple</span>
+          </a>
+
+          <!-- Samriel's Citadel -->
+          <a href="../ARCHIVE_GALLERY/WorldSimulationsPrograms/I.R.I.S_Samriels_Citadel.html" class="gallery-btn">
+            <img src="../ARCHIVE_GALLERY/WorldSimulationsPrograms/Lab_Buttons/I.R.I.S_Citidel.png" alt="Samriel's Citadel preview">
+            <span class="gallery-title">Samriel’s Citadel</span>
           </a>
 
         </div>
