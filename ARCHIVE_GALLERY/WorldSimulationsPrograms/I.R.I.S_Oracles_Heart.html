@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oracle's Heart | CHIVIS</title>
+
+  <style>
+    /* ==================================================
+       COLORS / BASE
+    ================================================== */
+    :root {
+      --black:#000;
+      --orange:#d28a3b;
+      --green:#9aa060;
+      --purple:#9b6bd3;
+      --text:#d7d7d0;
+      --max:1200px;
+    }
+
+    * { box-sizing:border-box; margin:0; padding:0; }
+
+    html,body { width:100%; min-height:100%; }
+
+    body {
+      background:#000;
+      color:var(--text);
+      font-family:"Courier New",monospace;
+      line-height:1.6;
+      overflow-x:hidden;
+    }
+
+    /* ==================================================
+       SPACE BACKGROUND
+    ================================================== */
+    #spaceBackground {
+      position:fixed;
+      inset:0;
+      z-index:0;
+      overflow:hidden;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at 20% 25%,rgba(210,138,59,.08),transparent 25%),
+        radial-gradient(circle at 78% 68%,rgba(154,160,96,.07),transparent 27%),
+        radial-gradient(circle at 65% 18%,rgba(155,107,211,.07),transparent 25%),
+        #000;
+    }
+
+    #starField,#dataField {
+      position:absolute;
+      inset:0;
+    }
+
+    /* ==================================================
+       MILKY WAY
+    ================================================== */
+    .milkyway {
+      position:absolute;
+      left:-15%;
+      top:39%;
+      width:135%;
+      height:300px;
+      transform:rotate(-17deg);
+      opacity:.30;
+      filter:blur(3px);
+      background:
+        radial-gradient(
+          ellipse at center,
+          rgba(155,107,211,.18),
+          rgba(210,138,59,.10) 25%,
+          rgba(154,160,96,.09) 43%,
+          transparent 72%
+        );
+    }
+
+    .milkyway::after {
+      content:"";
+      position:absolute;
+      inset:35% 0;
+      filter:blur(22px);
+      background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(155,107,211,.11),
+        rgba(210,138,59,.13),
+        rgba(154,160,96,.10),
+        transparent
+      );
+    }
+
+    /* ==================================================
+       STARS
+    ================================================== */
+    .star {
+      position:absolute;
+      border-radius:50%;
+      opacity:.5;
+      animation:twinkle var(--speed,4s) ease-in-out infinite alternate;
+    }
+
+    .star.orange { background:var(--orange); box-shadow:0 0 6px var(--orange); }
+    .star.green  { background:var(--green); box-shadow:0 0 6px var(--green); }
+    .star.purple { background:var(--purple); box-shadow:0 0 7px var(--purple); }
+    .star.white  { background:#fff; box-shadow:0 0 6px rgba(255,255,255,.8); }
+
+    @keyframes twinkle {
+      from { opacity:.12; transform:scale(.7); }
+      to { opacity:.9; transform:scale(1.2); }
+    }
+
+    /* ==================================================
+       GALAXIES
+    ================================================== */
+    .galaxy {
+      position:absolute;
+      border-radius:50%;
+      opacity:.32;
+      filter:blur(4px);
+      animation:galaxyFloat var(--float,28s) ease-in-out infinite alternate;
+    }
+
+    .galaxy::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      transform:rotate(var(--tilt)) scaleY(.43);
+      filter:blur(9px);
+      background:
+        radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.8) 0 2%,transparent 6%),
+        radial-gradient(ellipse at 48% 52%,currentColor 0 8%,transparent 23%),
+        radial-gradient(ellipse at 56% 45%,currentColor 0 14%,transparent 42%);
+    }
+
+    .galaxy::after {
+      content:"";
+      position:absolute;
+      inset:-15%;
+      border-radius:50%;
+      opacity:.65;
+      background:
+        radial-gradient(circle at 25% 38%,#fff 0 1px,transparent 2px),
+        radial-gradient(circle at 68% 42%,currentColor 0 1px,transparent 2px),
+        radial-gradient(circle at 45% 72%,#fff 0 1px,transparent 2px);
+      background-size:48px 48px,61px 61px,73px 73px;
+    }
+
+    .galaxy.orange { color:var(--orange); }
+    .galaxy.green { color:var(--green); }
+    .galaxy.purple { color:var(--purple); }
+
+    .galaxy.one {
+      width:330px;
+      height:175px;
+      left:3%;
+      top:18%;
+      --tilt:-18deg;
+      --float:30s;
+    }
+
+    .galaxy.two {
+      width:400px;
+      height:210px;
+      right:-5%;
+      top:52%;
+      --tilt:14deg;
+      --float:36s;
+    }
+
+    .galaxy.three {
+      width:220px;
+      height:120px;
+      right:18%;
+      top:10%;
+      --tilt:-8deg;
+      --float:25s;
+    }
+
+    @keyframes galaxyFloat {
+      from { transform:translate(0,0) scale(1); }
+      to { transform:translate(14px,-10px) scale(1.04); }
+    }
+
+    /* ==================================================
+       FLOATING DATA
+    ================================================== */
+    .data-number {
+      position:absolute;
+      white-space:nowrap;
+      font-size:8px;
+      letter-spacing:1px;
+      opacity:.11;
+      text-shadow:0 0 5px currentColor;
+      transition:transform .2s linear;
+    }
+
+    .data-number.orange { color:var(--orange); }
+    .data-number.green { color:var(--green); }
+    .data-number.purple { color:var(--purple); }
+    .data-number.blue { color:#65a8d8; }
+    .data-number.cyan { color:#63c7c4; }
+
+    /* ==================================================
+       BACKGROUND WORDS
+    ================================================== */
+    .background-word {
+      position:absolute;
+      font-weight:bold;
+      letter-spacing:6px;
+      opacity:.08;
+      white-space:nowrap;
+      user-select:none;
+      animation:wordFloat 18s ease-in-out infinite alternate;
+    }
+
+    .word1 { left:3%; top:15%; font-size:65px; color:var(--orange); }
+    .word2 { right:4%; top:32%; font-size:52px; color:var(--green); }
+    .word3 { left:4%; top:66%; font-size:55px; color:var(--purple); }
+    .word4 { right:5%; top:80%; font-size:46px; color:var(--orange); }
+
+    @keyframes wordFloat {
+      from { transform:translate(0,0); }
+      to { transform:translate(15px,-10px); }
+    }
+
+    /* ==================================================
+       PAGE
+    ================================================== */
+    .page {
+      position:relative;
+      z-index:2;
+    }
+
+    /* ==================================================
+       BANNER
+    ================================================== */
+    .banner-header {
+      position:relative;
+      width:100%;
+      height:300px;
+      overflow:hidden;
+      background:#000;
+      border-bottom:1px solid rgba(154,160,96,.35);
+    }
+
+    .banner-header iframe {
+      display:block;
+      width:100%;
+      height:100%;
+      border:0;
+      background:#000;
+    }
+
+    /* ==================================================
+       NAVIGATION
+    ================================================== */
+    nav {
+      width:100%;
+      background:linear-gradient(
+        90deg,
+        rgba(10,10,9,.97),
+        rgba(45,29,15,.96),
+        rgba(28,31,18,.96),
+        rgba(10,10,9,.97)
+      );
+      border-bottom:1px solid rgba(154,160,96,.38);
+    }
+
+    nav ul {
+      display:flex;
+      justify-content:center;
+      list-style:none;
+    }
+
+    nav a {
+      display:block;
+      padding:13px 24px;
+      color:var(--orange);
+      text-decoration:none;
+      font-size:17px;
+      letter-spacing:1px;
+      transition:.25s ease;
+    }
+
+    nav a:hover {
+      color:#b6bc72;
+      background:rgba(154,160,96,.10);
+      transform:translateY(-2px);
+    }
+
+    /* ==================================================
+       CONTENT
+    ================================================== */
+    .container {
+      width:calc(100% - 40px);
+      max-width:var(--max);
+      margin:0 auto;
+      padding:25px 0;
+    }
+
+    /* ==================================================
+       FEATURE VIDEO
+    ================================================== */
+    .intro-video {
+      width:100%;
+      max-width:800px;
+      margin:15px auto 50px;
+      aspect-ratio:16 / 9;
+      overflow:hidden;
+      border:1px solid rgba(210,138,59,.40);
+      border-radius:6px;
+      background:#050505;
+      box-shadow:
+        0 18px 45px rgba(0,0,0,.8),
+        0 0 20px rgba(210,138,59,.08);
+    }
+
+    .intro-video iframe,
+    .video-box iframe {
+      display:block;
+      width:100%;
+      height:100%;
+      border:0;
+    }
+
+    /* ==================================================
+       VIDEO SECTION
+    ================================================== */
+    section {
+      padding:25px;
+      margin-bottom:55px;
+      background:rgba(5,6,5,.74);
+      border:1px solid rgba(154,160,96,.25);
+      border-radius:8px;
+      box-shadow:0 20px 55px rgba(0,0,0,.75);
+      backdrop-filter:blur(2px);
+    }
+
+    section h2 {
+      margin:0 auto 30px;
+      text-align:center;
+      color:var(--orange);
+      font-size:1.45rem;
+      letter-spacing:1px;
+    }
+
+    section h2::after {
+      content:"";
+      display:block;
+      width:130px;
+      height:2px;
+      margin:12px auto 0;
+      background:linear-gradient(
+        90deg,
+        var(--orange),
+        var(--green),
+        var(--purple)
+      );
+    }
+
+    section h2 a {
+      color:var(--green);
+      text-decoration:none;
+      transition:.25s;
+    }
+
+    section h2 a:hover {
+      color:var(--purple);
+      text-shadow:0 0 8px rgba(155,107,211,.4);
+    }
+
+    /* ==================================================
+       VIDEO GRID
+    ================================================== */
+    .video-row {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+      gap:22px;
+    }
+
+    .video-box {
+      width:100%;
+      aspect-ratio:16 / 9;
+      overflow:hidden;
+      border:1px solid rgba(154,160,96,.32);
+      border-radius:6px;
+      background:#030303;
+      box-shadow:0 12px 28px rgba(0,0,0,.7);
+      transition:
+        transform .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+    }
+
+    .video-box:hover {
+      transform:translateY(-5px);
+      border-color:rgba(210,138,59,.7);
+      box-shadow:
+        0 18px 38px rgba(0,0,0,.85),
+        0 0 18px rgba(155,107,211,.10);
+    }
+
+    /* ==================================================
+       FOOTER
+    ================================================== */
+    footer {
+      padding:15px;
+      text-align:center;
+      color:rgba(210,138,59,.65);
+      background:rgba(8,8,7,.94);
+      border-top:1px solid rgba(154,160,96,.25);
+      font-size:11px;
+      letter-spacing:2px;
+    }
+
+    /* ==================================================
+       MOBILE
+    ================================================== */
+    @media(max-width:650px) {
+      .banner-header { height:190px; }
+
+      nav ul { flex-wrap:wrap; }
+
+      nav a {
+        padding:10px 13px;
+        font-size:14px;
+      }
+
+      .container {
+        width:calc(100% - 20px);
+        padding:15px 0;
+      }
+
+      section { padding:14px; }
+
+      .video-row { grid-template-columns:1fr; }
+
+      section h2 { font-size:1.1rem; }
+
+      .background-word {
+        font-size:28px !important;
+        letter-spacing:2px;
+      }
+    }
+  
+
+    /* INTERACTIVE HTML PAGE HOST */
+    .page-host{content-visibility:auto;contain-intrinsic-size:900px;position:relative;padding:18px;margin:15px 0 55px;background:rgba(5,6,5,.78);border:1px solid rgba(154,160,96,.28);border-radius:8px;box-shadow:0 20px 55px rgba(0,0,0,.78);backdrop-filter:blur(2px)}
+    .host-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 4px 16px}.host-head small{color:var(--green);letter-spacing:3px;font-size:9px}.host-head h1{color:var(--orange);font-size:clamp(1.3rem,3vw,2rem);line-height:1.15}.host-buttons{display:flex;gap:8px}.host-buttons button,.tab{font-family:"Courier New",monospace;cursor:pointer;background:rgba(0,0,0,.75);color:var(--green);border:1px solid rgba(154,160,96,.4);letter-spacing:1.5px;transition:.22s}.host-buttons button{padding:9px 12px;font-size:10px}.host-buttons button:hover,.tab:hover,.tab.active{color:#fff;border-color:var(--orange);background:rgba(210,138,59,.14)}
+    .host-frame{width:100%;height:min(70vh,760px);min-height:500px;overflow:hidden;background:#000;border:1px solid rgba(210,138,59,.42);border-radius:6px;box-shadow:inset 0 0 35px #000}.host-frame iframe{display:block;width:100%;height:100%;border:0;background:#000}.host-frame:fullscreen{width:100vw;height:100vh;min-height:0;border:0;border-radius:0}
+    .exit-fullscreen{display:none;position:absolute;top:16px;right:18px;z-index:9999;padding:10px 14px;font-family:"Courier New",monospace;font-size:11px;letter-spacing:1.5px;color:#fff;background:rgba(0,0,0,.78);border:1px solid var(--orange);border-radius:4px;cursor:pointer;box-shadow:0 0 18px rgba(210,138,59,.18)}
+    .host-frame:fullscreen .exit-fullscreen{display:block}
+    .exit-fullscreen:hover{background:rgba(210,138,59,.22);color:#fff}
+    .bottom-panel{position:relative;z-index:5;margin-top:14px;background:rgba(6,7,6,.97);border:1px solid rgba(154,160,96,.3);border-radius:7px;box-shadow:0 -12px 35px rgba(0,0,0,.55);will-change:transform}.drag-handle{height:34px;display:flex;align-items:center;justify-content:center;gap:12px;color:rgba(215,215,208,.55);font-size:9px;letter-spacing:2px;cursor:ns-resize;user-select:none;touch-action:none}.drag-handle i{display:block;width:55px;height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+    .tabs{display:flex;border-top:1px solid rgba(154,160,96,.15);border-bottom:1px solid rgba(154,160,96,.22)}.tab{flex:1;padding:12px;border-width:0 1px 0 0;font-size:11px}.tab:last-child{border-right:0}.panel{display:none;min-height:145px;padding:22px 25px;color:#adb478}.panel.active{display:block;animation:panelIn .25s ease}.panel h2{margin:0 0 10px;text-align:left;color:var(--orange);font-size:1rem;letter-spacing:1.5px}.panel h2::after{display:none}.panel p{max-width:900px;color:#adb478;font-size:13px;line-height:1.75}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:17px}.steps div{display:flex;gap:10px;padding:12px;background:rgba(0,0,0,.35);border:1px solid rgba(155,107,211,.18)}.steps b{color:var(--purple);font-size:11px}.steps span{color:#adb478;font-size:11px;line-height:1.5}@keyframes panelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    @media(max-width:650px){.page-host{padding:9px}.host-head{align-items:flex-start;flex-direction:column}.host-frame{height:62vh;min-height:390px}.steps{grid-template-columns:1fr}.panel{padding:17px}}
+
+    /* ORACLE'S HEART CONTROL CHART */
+    .puppet-note{margin:0 0 16px;padding:12px 14px;border:1px solid rgba(210,138,59,.35);background:rgba(210,138,59,.08);color:#d7d7d0;font-size:12px;line-height:1.65}
+    .puppet-note strong{color:#ffd166}
+    .control-chart{width:100%;margin-top:16px;border-collapse:collapse;background:rgba(0,0,0,.28);font-size:12px}
+    .control-chart th{padding:10px 12px;text-align:left;color:#ffd166;background:rgba(92,39,0,.72);border:1px solid rgba(210,138,59,.32);letter-spacing:1px;text-transform:uppercase}
+    .control-chart td{padding:9px 12px;border:1px solid rgba(154,160,96,.22);vertical-align:top;color:#d7d7d0}
+    .control-chart .section{width:150px;color:#ffc857;font-weight:bold;text-transform:uppercase;letter-spacing:1px;background:rgba(210,138,59,.06)}
+    .control-chart .key{width:105px;color:#fff;font-weight:bold;white-space:nowrap}
+    .camera-status{display:inline-block;margin-top:10px;padding:7px 10px;border:1px solid rgba(154,160,96,.35);color:var(--green);font-size:10px;letter-spacing:1px}
+    @media(max-width:650px){.control-chart{font-size:10px}.control-chart th,.control-chart td{padding:7px 6px}.control-chart .section{width:auto}.control-chart .key{width:auto}}
+
+    /* LOWER-POWER MODE */
+    @media (prefers-reduced-motion: reduce) {
+      .star,
+      .galaxy,
+      .background-word {
+        animation-duration: 24s !important;
+      }
+
+      .data-number {
+        transition: none;
+      }
+    }
+
+  
+    /* The Oracle's Heart HTML renders its original welcome scene and Enter button.
+       One iframe only: no duplicate WebGL model and no separate CHIVIS loader. */
+    .host-frame{position:relative}
+    #projectFrame{display:block;width:100%;height:100%;border:0;opacity:1;background:#000}
+  </style>
+</head>
+
+<body>
+
+  <!-- ==================================================
+       SPACE BACKGROUND
+  ================================================== -->
+  <div id="spaceBackground">
+
+    <div class="milkyway"></div>
+
+    <div class="galaxy purple one"></div>
+    <div class="galaxy green two"></div>
+    <div class="galaxy orange three"></div>
+
+    <div id="starField"></div>
+    <div id="dataField"></div>
+
+    <span class="background-word word1">MOVEMENT</span>
+    <span class="background-word word2">PUPPETRY</span>
+    <span class="background-word word3">VISUAL</span>
+    <span class="background-word word4">ARCHIVE</span>
+
+  </div>
+
+  <!-- ==================================================
+       PAGE
+  ================================================== -->
+  <div class="page">
+
+    <!-- ==================================================
+         ANIMATED HTML BANNER
+    ================================================== -->
+    <header class="banner-header">
+      <iframe
+        src="../Website Design/Banner/Banner.html"
+        title="CHI VIS PUPPETS Banner"
+        scrolling="no">
+      </iframe>
+    </header>
+
+    <!-- ==================================================
+         NAVIGATION
+    ================================================== -->
+   <nav>
+      <ul>
+        <li><a href="../WorldSimulations.html">World Simulations</a></li>
+      </ul>
+    </nav>
+
+
+    <!-- ==================================================
+         CONTENT
+    ================================================== -->
+    <main class="container">
+      <section class="page-host">
+        <div class="host-head">
+          <div><small>VisVirtual · World Simulations</small><h1>Oracle's Heart</h1></div>
+          <div class="host-buttons"><button id="reloadBtn">RELOAD</button><button id="fullBtn">FULLSCREEN</button></div>
+        </div>
+
+        <div class="host-frame" id="hostFrame">
+          <button id="exitFullBtn" class="exit-fullscreen" type="button">✕ EXIT FULLSCREEN</button>
+          <!-- Target: ARCHIVE_GALLERY/WorldSimulationsPrograms/I.R.I.S_Blended_Space/Oracles_Heart.html.
+               Keep this host page in ARCHIVE_GALLERY/WorldSimulationsPages/ for the relative path to work. -->
+          <iframe id="projectFrame"
+            src="../WorldSimulationsPrograms/I.R.I.S_Blended_Space/Oracles_Heart.html"
+            title="Oracle's Heart — live 3D preview and Enter"
+            loading="eager"
+            allow="fullscreen"
+            allowfullscreen
+            tabindex="0"></iframe>
+
+        </div>
+
+        <div class="bottom-panel" id="bottomPanel">
+          <div class="drag-handle" id="dragHandle"><i></i><span></span><i></i></div>
+          <div class="tabs">
+            <button class="tab active" data-panel="descriptionPanel">DESCRIPTION</button>
+            <button class="tab" data-panel="instructionsPanel">HOW TO USE</button>
+          </div>
+          <div class="panel active" id="descriptionPanel">
+            <h2>Description</h2>
+            <p id="gameDescription">Oracle's Heart was originally created as a 3D environment in Roblox Studio. The scene features a stone sanctuary, carved guardian lions, mountains, and a large forest that surrounds the grounds.</p>
+            <p>There is also a cave within the landscape, along with paths and open areas to explore. The warm sunset and moving clouds are part of the atmosphere of the scene.</p>
+            <p>This HTML simulator lets you explore the grounds in Walk mode or switch to Bird mode to see the environment from above.</p>
+          </div>
+          <div class="panel" id="instructionsPanel">
+            <h2>How To Use</h2>
+            <div class="puppet-note">
+              Once the world has loaded, select <strong>Enter</strong> to start exploring. The simulator opens in <strong>Bird</strong> mode. Use the game's menu to switch to <strong>Walk</strong> or <strong>Orbit</strong>, jump to the cave, or change the lighting and graphics settings.
+            </div>
+            <table class="control-chart" aria-label="Oracle's Heart gameplay and controls">
+              <thead><tr><th>Section</th><th>Control</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td class="section">Getting started</td><td class="key">Enter</td><td>Start exploring once the world has finished loading.</td></tr>
+                <tr><td class="section">Movement</td><td class="key">Bird</td><td>Default mode. Fly around the grounds and explore from above.</td></tr>
+                <tr><td class="section">Movement</td><td class="key">Walk</td><td>Explore the landscape on foot.</td></tr>
+                <tr><td class="section">Movement</td><td class="key">Orbit</td><td>Rotate around the scene, pan, and zoom in or out.</td></tr>
+                <tr><td class="section">Movement</td><td class="key">W A S D</td><td>Move forward, left, backward, and right while walking or flying.</td></tr>
+                <tr><td class="section">Movement</td><td class="key">Shift</td><td>Hold while moving to go faster.</td></tr>
+                <tr><td class="section">Movement</td><td class="key">Space / E</td><td>Fly upward in Bird mode.</td></tr>
+                <tr><td class="section">Movement</td><td class="key">Q</td><td>Fly downward in Bird mode.</td></tr>
+                <tr><td class="section">Camera</td><td class="key">Click + mouse</td><td>Click inside the simulator to control the view with the mouse. Press Esc to release it.</td></tr>
+                <tr><td class="section">Camera</td><td class="key">Mouse drag</td><td>Look around without locking the mouse. In Orbit, left-drag rotates and right-drag pans.</td></tr>
+                <tr><td class="section">Camera</td><td class="key">Scroll wheel</td><td>Fly forward or back in Bird mode, or zoom in Orbit mode.</td></tr>
+                <tr><td class="section">View presets</td><td class="key">Reset view</td><td>Return to the starting view in Bird mode.</td></tr>
+                <tr><td class="section">View presets</td><td class="key">Overview / Top view / Front view</td><td>Choose a preset angle to view the surrounding landscape.</td></tr>
+                <tr><td class="section">View presets</td><td class="key">Cave / Inside cave</td><td>Jump to the cave entrance or move inside the cave.</td></tr>
+                <tr><td class="section">Shortcuts</td><td class="key">1 / 2 / 3</td><td>Switch to Walk, Bird, or Orbit mode.</td></tr>
+                <tr><td class="section">Shortcuts</td><td class="key">R</td><td>Reset to the initial Bird mode view.</td></tr>
+                <tr><td class="section">Environment</td><td class="key">Lighting</td><td>Switch between warm golden sunset, midday, and evening.</td></tr>
+                <tr><td class="section">Environment</td><td class="key">Surface textures</td><td>Choose the restored Roblox surface maps or procedural textures.</td></tr>
+                <tr><td class="section">Environment</td><td class="key">3D grass</td><td>Show or hide 3D grass for performance.</td></tr>
+                <tr><td class="section">Graphics</td><td class="key">Quality</td><td>Choose Fast, Balanced, or Sharp rendering.</td></tr>
+                <tr><td class="section">Interface</td><td class="key">− / +</td><td>Collapse or expand the in-game menu.</td></tr>
+                <tr><td class="section">CHIVIS Player</td><td class="key">Reload / Fullscreen</td><td>Restart the game or expand the player to fill the screen.</td></tr>
+              </tbody>
+            </table>
+            <div class="steps">
+              <div><b>01</b><span>After the world loads, select Enter to begin.</span></div>
+              <div><b>02</b><span>Fly with Bird mode, or choose Walk to explore on the ground.</span></div>
+              <div><b>03</b><span>Use Cave or Inside cave to visit the cave, and adjust the sunset or other settings in the menu.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================================================
+         FOOTER
+    ================================================== -->
+    <footer>
+      CHIVISPUPPETS &nbsp;•&nbsp; AN ARCHIVAL SANDBOX OF PUPPETRY
+    </footer>
+
+  </div>
+
+  <!-- ==================================================
+       BACKGROUND JAVASCRIPT
+  ================================================== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      /* STARS */
+      const starField = document.getElementById("starField");
+      const starColors = ["orange","green","purple","white"];
+
+      for (let i=0; i<90; i++) {
+        const star = document.createElement("span");
+        const size = Math.random()<.87 ? .6+Math.random()*1.5 : 2+Math.random()*2;
+
+        star.className = `star ${starColors[Math.floor(Math.random()*starColors.length)]}`;
+        star.style.left = `${Math.random()*100}%`;
+        star.style.top = `${Math.random()*100}%`;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.setProperty("--speed",`${2+Math.random()*5}s`);
+        star.style.animationDelay = `${-Math.random()*6}s`;
+
+        starField.appendChild(star);
+      }
+
+      /* FLOATING DATA */
+      const dataField = document.getElementById("dataField");
+      const dataItems = [];
+
+      const colors = [
+        "orange",
+        "green",
+        "purple",
+        "blue",
+        "cyan"
+      ];
+
+      const labels = [
+        "CHI",
+        "ARC",
+        "MOV",
+        "OBJ",
+        "VIS",
+        "X",
+        "Y",
+        "SIG",
+        "FLUX",
+        "FRAME"
+      ];
+
+      function makeValue() {
+        const type = Math.floor(Math.random()*4);
+
+        if (type===0) {
+          return Math.floor(Math.random()*99999)
+            .toString()
+            .padStart(5,"0");
+        }
+
+        if (type===1) {
+          return "0x" +
+            Math.floor(Math.random()*65535)
+              .toString(16)
+              .toUpperCase()
+              .padStart(4,"0");
+        }
+
+        if (type===2) {
+          return labels[Math.floor(Math.random()*labels.length)] +
+            "_" +
+            Math.floor(Math.random()*999)
+              .toString()
+              .padStart(3,"0");
+        }
+
+        return (Math.random()*360).toFixed(3);
+      }
+
+      for (let i=0; i<24; i++) {
+        const item = document.createElement("span");
+
+        item.className =
+          `data-number ${colors[Math.floor(Math.random()*colors.length)]}`;
+
+        item.textContent = makeValue();
+        item.style.left = `${Math.random()*97}%`;
+        item.style.top = `${Math.random()*97}%`;
+        item.style.fontSize = `${6+Math.random()*4}px`;
+
+        dataField.appendChild(item);
+
+        dataItems.push({
+          element:item,
+          movement:2+Math.random()*8
+        });
+      }
+
+      /* CHANGE RANDOM DATA */
+      setInterval(() => {
+        dataItems.forEach(item => {
+          if (Math.random()>.76) {
+            item.element.textContent = makeValue();
+          }
+        });
+      },2800);
+
+      /* MOUSE DEPTH - throttled to one update per animation frame */
+      let mouseX = 0;
+      let mouseY = 0;
+      let mouseFramePending = false;
+
+      document.addEventListener("mousemove", e => {
+        mouseX = e.clientX / window.innerWidth - .5;
+        mouseY = e.clientY / window.innerHeight - .5;
+
+        if (mouseFramePending) return;
+        mouseFramePending = true;
+
+        requestAnimationFrame(() => {
+          dataItems.forEach(item => {
+            item.element.style.transform =
+              `translate(${mouseX * item.movement}px, ${mouseY * item.movement}px)`;
+          });
+          mouseFramePending = false;
+        });
+      }, { passive:true });
+
+      /* Pause decorative animation when the tab is not visible */
+      document.addEventListener("visibilitychange", () => {
+        const paused = document.hidden;
+        document.querySelectorAll(".star,.galaxy,.background-word").forEach(el => {
+          el.style.animationPlayState = paused ? "paused" : "running";
+        });
+      });
+
+    });
+  </script>
+
+
+  <script>
+  (() => {
+    const frame = document.getElementById("projectFrame");
+    const stage = document.getElementById("hostFrame");
+    const full = document.getElementById("fullBtn");
+    const exitFull = document.getElementById("exitFullBtn");
+    const drawer = document.getElementById("bottomPanel");
+    const handle = document.getElementById("dragHandle");
+
+    // Oracle's Heart supplies its own welcome screen, loading state,
+    // scene rendering, and Enter button. Do not load a second copy.
+    document.getElementById("reloadBtn").addEventListener("click", () => {
+      frame.src = frame.getAttribute("src");
+    });
+
+    full.addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else stage.requestFullscreen();
+    });
+    exitFull.addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      full.textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "FULLSCREEN";
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab,.panel").forEach(el => el.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.panel).classList.add("active");
+      });
+    });
+
+    // Keep the original draggable gameplay-chart panel.
+    let dragging = false, startY = 0, base = 0, offset = 0;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const begin = y => { dragging = true; startY = y; base = offset; document.body.style.userSelect = "none"; };
+    const move = y => { if (!dragging) return; offset = clamp(base + y - startY, -180, 180); drawer.style.transform = `translateY(${offset}px)`; };
+    const end = () => { dragging = false; document.body.style.userSelect = ""; };
+    handle.addEventListener("mousedown", e => begin(e.clientY));
+    window.addEventListener("mousemove", e => move(e.clientY));
+    window.addEventListener("mouseup", end);
+    handle.addEventListener("touchstart", e => begin(e.touches[0].clientY), {passive: true});
+    window.addEventListener("touchmove", e => move(e.touches[0].clientY), {passive: true});
+    window.addEventListener("touchend", end);
+  })();
+  </script>
+
+</body>
+</html>
