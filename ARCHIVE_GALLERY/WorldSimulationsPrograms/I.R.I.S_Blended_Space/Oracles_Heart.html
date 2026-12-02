@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Oracle's Heart | Citadel Stone Sanctuary</title>
 <style>
 :root{color-scheme:dark;--panel:#171c1ce6;--ink:#ece6d9;--gold:#ddaf76;--muted:#bfb6a8}
@@ -20,24 +20,41 @@ button.active{background:#d7b381;color:#1a1c1a;border-color:#e8cca0}.setting{dis
 #menu .nav-help{font-size:10px;color:#d2c8b8;background:#1b2525aa;border-left:2px solid #d9b585;padding:7px 9px;border-radius:4px;line-height:1.55;margin:8px 0}
 #menu .setting.stack{display:block}#menu .setting.stack>label{display:block;margin:0 0 5px}
 #menu .setting.stack .sliderRow{display:flex;justify-content:space-between;align-items:center;gap:9px}
+
+/* Touch controls stay out of the desktop view unless enabled manually. */
+#touchNav{display:none;position:fixed;inset:0;z-index:12;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none}
+body.entered.mobile-nav #touchNav{display:block}
+#touchStick{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:calc(20px + env(safe-area-inset-left,0px));width:116px;height:116px;border-radius:50%;border:1px solid #efd6b382;background:#191e1f58;box-shadow:inset 0 0 20px #0003;pointer-events:auto;touch-action:none}
+#touchStick::before,#touchStick::after{content:'';position:absolute;pointer-events:none;background:#e8d3b82b;left:50%;top:50%;transform:translate(-50%,-50%)}
+#touchStick::before{width:1px;height:90%}#touchStick::after{width:90%;height:1px}
+#touchKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:#c2ad8788;border:1px solid #f4dfbbb0;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 3px 10px #0003}
+#touchActions{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;pointer-events:auto;touch-action:none}
+#touchActions button,#touchMode{min-width:64px;min-height:46px;padding:8px 13px;background:#191e1f99;border-color:#e8d3b86b;color:#fff1d7;touch-action:none;font-size:13px;font-weight:600}
+#touchActions button.held{background:#d7b381;color:#222}#touchMode{position:absolute;top:calc(13px + env(safe-area-inset-top,0px));right:calc(13px + env(safe-area-inset-right,0px));pointer-events:auto}
+body.mobile-nav #menu{backdrop-filter:none;background:#192124e8}body.mobile-nav #hud{display:none}body.mobile-nav #menu{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));max-height:calc(100% - 175px - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}body.mobile-nav #fold{width:40px;height:40px}body.mobile-nav #menu.folded{width:56px}body.mobile-nav #menu button{min-height:36px}body.mobile-nav #menu #fold{min-height:40px}
+body.mobile-nav #menu .nav-help{display:none}body.mobile-nav #intro h1{font-size:clamp(42px,10vw,84px)}
+#scene{height:100dvh} @media(max-height:440px){#touchStick{width:98px;height:98px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}#touchActions{bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:5px}#touchActions button{min-height:40px}body.mobile-nav #menu{max-height:calc(100% - 130px)}}
 </style></head><body>
 <canvas id="scene" aria-label="Interactive 3D model of Oracle's Heart"></canvas>
 <aside id="menu"><div id="menuHead"><b class="brand">Oracle's Heart</b><button id="fold" title="Minimize menu">−</button></div><div id="menuBody">
 <div class="triple"><button id="bird" class="active">Bird</button><button id="walk">Walk</button><button id="orbit">Orbit</button></div>
 <div class="double"><button id="reset">Reset view</button><button id="overview">Overview</button></div>
 <div class="double"><button id="topView">Top view</button><button id="frontView">Front view</button></div>
-<div class="double"><button id="caveView">Cave</button><button id="caveWalk">Inside cave</button></div>
 <div class="setting"><label for="lighting">Lighting</label><select id="lighting"><option value="sunset" selected>Warm golden sunset + moving clouds</option><option value="day">Bright midday sun + moving clouds</option><option value="evening">Evening</option></select></div>
 
-<div class="setting"><label for="textureSource">Surface textures</label><select id="textureSource"><option value="roblox" selected>Original Roblox maps (where available)</option><option value="procedural">Procedural (previous look)</option></select></div>
 
 
-<div class="setting"><label for="grass">3D grass</label><select id="grass"><option selected value="on">Visible grass</option><option value="off">Off (faster)</option></select></div>
-<div class="setting"><label for="quality">Quality</label><select id="quality"><option value="0.6">Fast</option><option value="0.85" selected>Balanced</option><option value="1.15">Sharp</option></select></div>
+<div class="setting"><label for="quality">Quality</label><select id="quality"><option value="auto" selected>Auto (smooth)</option><option value="0.6">Fast</option><option value="0.85">Balanced</option><option value="1.15">Sharp</option></select></div>
+<div class="setting"><label for="mobileMode">Touch controls</label><select id="mobileMode"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select></div>
 <div class="sep"></div><div id="legend">Bird: WASD fly · Mouse to look · Space/E up · Q down · Shift sprint · Scroll fly</div>
 <div class="nav-help">Click the world for smooth mouse look. Esc releases the mouse; drag to look without locking. 1 Walk · 2 Bird · 3 Orbit · R Reset. Orbit: left drag to rotate, right drag to pan, wheel to zoom.</div>
 <div class="sep"></div><div id="about"></div><p class="note"></p>
 </div></aside>
+<div id="touchNav" aria-label="Touch navigation">
+ <div id="touchStick" aria-label="Movement joystick"><div id="touchKnob"></div></div>
+ <button type="button" id="touchMode" aria-label="Change navigation mode">Bird</button>
+ <div id="touchActions"><button type="button" id="touchUp" aria-label="Fly up">↑ Up</button><button type="button" id="touchDown" aria-label="Fly down">↓ Down</button></div>
+</div>
 <div id="hud"><span id="status">BIRD</span> · <span id="coords">X 0 · Y 0 · Z 0</span></div>
 <div id="intro"><main><small>WARM SUNSET</small><h1>Oracle's Heart</h1><button id="enter" disabled>Loading world…</button><div id="loadInfo">Preparing model…</div><div id="bar"><div id="fill"></div></div><p id="loadingError"></p></main></div>
 <script type="text/plain" id="modelAsset">
@@ -65,6 +82,73 @@ let ready=false,active=false,mode='bird',lighting='sunset',colorMode='warmForest
 let cam=[0,0,0],yaw=0,pitch=-.13,orbitTarget=[0,0,0],orbitYaw=.4,orbitPitch=.33,orbitDist=50;
 let down=false,dragButton=0,moveSet=new Set(),dragX=0,dragY=0,last=performance.now(),lastHUD=0;
 let walkGroundCells=new Map(),walkCellSize=2.5,walkSpawn=null;
+let autoQuality=true,adaptiveQuality=.85,frameAverage=17,qualityCheck=0;
+let groupBounds=[],grassTiles=[],wheatTiles=[];
+const uniformCache=new Map();
+function uniform(program,name){
+ let cache=uniformCache.get(program);if(!cache){cache=new Map();uniformCache.set(program,cache);}
+ if(!cache.has(name))cache.set(name,gl.getUniformLocation(program,name));return cache.get(name);
+}
+// Clip-space planes, normalized in the same world-local coordinates as the model.
+function frustumPlanes(m){
+ const planes=[];
+ for(let axis=0;axis<3;axis++)for(const sign of [1,-1]){
+  const p=[m[3]+sign*m[axis],m[7]+sign*m[4+axis],m[11]+sign*m[8+axis],m[15]+sign*m[12+axis]];
+  const n=Math.hypot(p[0],p[1],p[2]);if(n>1e-9)planes.push(p.map(v=>v/n));
+ }return planes;
+}
+function visibleBounds(b,planes){
+ if(!b)return true;
+ const x=b[0]-middle[0],y=b[1]-middle[1],z=b[2]-middle[2];
+ for(const p of planes)if(p[0]*x+p[1]*y+p[2]*z+p[3]<-b[3])return false;
+ return true;
+}
+function boundBox(lo,hi,pad=0){return [(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2+pad];}
+function prepareGroupBounds(model){
+ const values=new Uint16Array(model.packed),indices=model.indices;
+ groupBounds=GROUPS.map((g,i)=>{
+  if(!g.count)return null;
+  const lo=[65535,65535,65535],hi=[0,0,0];
+  for(let k=g.offset;k<g.offset+g.count;k++){
+   const j=indices[k]*7;for(let a=0;a<3;a++){const v=values[j+a];if(v<lo[a])lo[a]=v;if(v>hi[a])hi[a]=v;}
+  }
+  for(let a=0;a<3;a++){lo[a]=origin[a]+size[a]*lo[a]/65535;hi[a]=origin[a]+size[a]*hi[a]/65535;}
+  if(g.name.startsWith('Terrain')){const a=expandEdgeXZ(lo[0],lo[2]),b=expandEdgeXZ(hi[0],hi[2]);lo[0]=a[0];lo[2]=a[1];hi[0]=b[0];hi[2]=b[1];}
+  else{const p=GROUP_PIVOTS[i],q=expandEdgeXZ(...p);lo[0]+=q[0]-p[0];hi[0]+=q[0]-p[0];lo[2]+=q[1]-p[1];hi[2]+=q[1]-p[1];}
+  return boundBox(lo,hi,4); // conservative margin for wind and edge rounding
+ });
+}
+// Keep every instance, but group it into spatial tiles so offscreen vegetation is never drawn.
+function makeVegetationTiles(instances){
+ const buckets=new Map(),tileSize=36;
+ for(let i=0;i<instances.length;i+=6){
+  const x=instances[i],z=instances[i+2],key=Math.floor(x/tileSize)+','+Math.floor(z/tileSize);
+  let a=buckets.get(key);if(!a){a=[];buckets.set(key,a);}a.push(i);
+ }
+ return Array.from(buckets.values(),ids=>{
+  const data=new Float32Array(ids.length*6),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  ids.forEach((i,j)=>{data.set(instances.subarray(i,i+6),j*6);for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],instances[i+a]);hi[a]=Math.max(hi[a],instances[i+a]);}hi[1]=Math.max(hi[1],instances[i+1]+instances[i+3]);});
+  const vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,0);gl.vertexAttribDivisor(0,1);
+  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,16);gl.vertexAttribDivisor(1,1);
+  gl.bindVertexArray(null);return {vao,buf,count:ids.length,bounds:boundBox(lo,hi,2)};
+ });
+}
+function prepareVegetationTiles(){
+ grassTiles=makeVegetationTiles(grassInstances);wheatTiles=makeVegetationTiles(wheatInstances);
+ gl.bindBuffer(gl.ARRAY_BUFFER,null);
+ // Original buffers are no longer needed: tile buffers contain all their original instances.
+ gl.deleteBuffer(grassBuffer);gl.deleteBuffer(wheatBuffer);gl.deleteVertexArray(grassVAO);gl.deleteVertexArray(wheatVAO);
+}
+function drawVegetationTiles(tiles,vertices,planes,eye){
+ const low=(autoQuality?adaptiveQuality:quality)<.75;
+ for(const tile of tiles){if(!visibleBounds(tile.bounds,planes))continue;
+  const b=tile.bounds,d=Math.hypot(b[0]-eye[0],b[1]-eye[1],b[2]-eye[2])-b[3];
+  // Distant meadow retains the same tall stalks, but can use fewer instances on low settings.
+  const ratio=low?(d>105?.38:d>65?.65:1):1;
+  gl.bindVertexArray(tile.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,vertices,Math.max(1,Math.floor(tile.count*ratio)));
+ }
+}
 let windProfiles=[]; // per-original-mesh base, crown and sway strength
 let minY=0;
 // Only OUTER terrain extends. All original sculptures, walls and trees retain
@@ -801,7 +885,7 @@ function setup(){
  if(!gl)throw Error('WebGL2 is unavailable. Try Chrome or Edge with hardware acceleration enabled.');
  prog=link(positionVS,litFS);skyProg=link(skyVS,skyFS);grassProg=link(grassVS,grassFS);wheatProg=link(wheatVS,wheatFS);sunRayProg=link(sunRayVS,sunRayFS);
  uploadRobloxTextures();
- gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'uRobloxMap'),0);
+ gl.useProgram(prog);gl.uniform1i(uniform(prog,'uRobloxMap'),0);
  vao=gl.createVertexArray();skyVAO=gl.createVertexArray();grassVAO=gl.createVertexArray();wheatVAO=gl.createVertexArray();sunRayVAO=gl.createVertexArray();gl.disable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);
  gl.clearColor(0,0,0,1);
 }
@@ -1497,41 +1581,42 @@ function chooseFrontView(){
 }
 function draw(t){
  if(!ready)return;
- const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.6)*quality;
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,autoQuality?(mobileNav?1:1.35):1.6)*(autoQuality?adaptiveQuality:quality);
  const w=Math.max(4,Math.floor(r.width*dpr)),h=Math.max(4,Math.floor(r.height*dpr));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
  const [eye,target]=viewForMode(),eyeLocal=sub(eye,middle),targetLocal=sub(target,middle);
  const mvp=mult(perspective(Math.PI/3,w/h,Math.max(.1,worldScale*.0015),worldScale*12),lookAt(eyeLocal,targetLocal));
+ const planes=frustumPlanes(mvp);
  const dir=unit(sub(target,eye)),right=unit(cross(dir,[0,1,0])),up=cross(right,dir);
  const lid=lighting==='sunset'?0:lighting==='day'?1:2;
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(skyProg);gl.bindVertexArray(skyVAO);
- gl.uniform3fv(gl.getUniformLocation(skyProg,'uForward'),dir);
- gl.uniform3fv(gl.getUniformLocation(skyProg,'uRight'),right);
- gl.uniform3fv(gl.getUniformLocation(skyProg,'uUp'),up);
- gl.uniform1f(gl.getUniformLocation(skyProg,'uAspect'),w/h);
- gl.uniform1f(gl.getUniformLocation(skyProg,'uTime'),t*.001);
- gl.uniform1i(gl.getUniformLocation(skyProg,'uLighting'),lid);
+ gl.uniform3fv(uniform(skyProg,'uForward'),dir);
+ gl.uniform3fv(uniform(skyProg,'uRight'),right);
+ gl.uniform3fv(uniform(skyProg,'uUp'),up);
+ gl.uniform1f(uniform(skyProg,'uAspect'),w/h);
+ gl.uniform1f(uniform(skyProg,'uTime'),t*.001);
+ gl.uniform1i(uniform(skyProg,'uLighting'),lid);
  gl.drawArrays(gl.TRIANGLES,0,3);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.useProgram(prog);gl.bindVertexArray(vao);gl.disable(gl.BLEND);gl.depthMask(true);
- gl.uniformMatrix4fv(gl.getUniformLocation(prog,'uMVP'),false,mvp);
- gl.uniform3fv(gl.getUniformLocation(prog,'uMin'),origin);gl.uniform3fv(gl.getUniformLocation(prog,'uSpan'),size);
- gl.uniform3fv(gl.getUniformLocation(prog,'uCenter'),middle);
- const pivotLocation=gl.getUniformLocation(prog,'uOuterPivot');
- const terrainWarpLocation=gl.getUniformLocation(prog,'uTerrainWarp');
- gl.uniform3fv(gl.getUniformLocation(prog,'uEye'),eye);
- gl.uniform1i(gl.getUniformLocation(prog,'uLighting'),lid);
- gl.uniform1f(gl.getUniformLocation(prog,'uTime'),t*.001);
+ gl.uniformMatrix4fv(uniform(prog,'uMVP'),false,mvp);
+ gl.uniform3fv(uniform(prog,'uMin'),origin);gl.uniform3fv(uniform(prog,'uSpan'),size);
+ gl.uniform3fv(uniform(prog,'uCenter'),middle);
+ const pivotLocation=uniform(prog,'uOuterPivot');
+ const terrainWarpLocation=uniform(prog,'uTerrainWarp');
+ gl.uniform3fv(uniform(prog,'uEye'),eye);
+ gl.uniform1i(uniform(prog,'uLighting'),lid);
+ gl.uniform1f(uniform(prog,'uTime'),t*.001);
  const grayScene=(colorMode==='citadelWarm'||colorMode==='citadelGray')?1:0;
- gl.uniform1i(gl.getUniformLocation(prog,'uGrayScene'),grayScene);
- gl.uniform1f(gl.getUniformLocation(prog,'uWarmForest'),PERMANENT_WARMTH);
- const baseLoc=gl.getUniformLocation(prog,'uColor'),kindLoc=gl.getUniformLocation(prog,'uKind'),specLoc=gl.getUniformLocation(prog,'uSpec'),opacityLoc=gl.getUniformLocation(prog,'uOpacity');
- const texActiveLoc=gl.getUniformLocation(prog,'uHasRobloxMap');
- const caveCutLoc=gl.getUniformLocation(prog,'uCaveCut');gl.uniform1i(caveCutLoc,1);
- const windYLoc=gl.getUniformLocation(prog,'uWindY');
- const windAmountLoc=gl.getUniformLocation(prog,'uWindAmount');
+ gl.uniform1i(uniform(prog,'uGrayScene'),grayScene);
+ gl.uniform1f(uniform(prog,'uWarmForest'),PERMANENT_WARMTH);
+ const baseLoc=uniform(prog,'uColor'),kindLoc=uniform(prog,'uKind'),specLoc=uniform(prog,'uSpec'),opacityLoc=uniform(prog,'uOpacity');
+ const texActiveLoc=uniform(prog,'uHasRobloxMap');
+ const caveCutLoc=uniform(prog,'uCaveCut');gl.uniform1i(caveCutLoc,1);
+ const windYLoc=uniform(prog,'uWindY');
+ const windAmountLoc=uniform(prog,'uWindAmount');
  for(let i=0;i<GROUPS.length;i++){
-   const group=GROUPS[i];if(!group.count)continue;
+   const group=GROUPS[i];if(!group.count||!visibleBounds(groupBounds[i],planes))continue;
    // The former elevator/metal gate is replaced by a walk-in natural cave.
    if(group.name==='Door1'||group.name==='Design1'||group.name.startsWith('Wallstrip')||
       group.name==='Meshesantiqueelevatorcube0031'||group.name==='Part12'||
@@ -1564,25 +1649,25 @@ function draw(t){
  }
  gl.bindVertexArray(null);
  if(showGrass&&grassCount){
-   gl.useProgram(grassProg);gl.bindVertexArray(grassVAO);
-   gl.uniformMatrix4fv(gl.getUniformLocation(grassProg,'uMVP'),false,mvp);
-   gl.uniform3fv(gl.getUniformLocation(grassProg,'uCenter'),middle);
-   gl.uniform1f(gl.getUniformLocation(grassProg,'uTime'),t*.001);
-   gl.uniform1i(gl.getUniformLocation(grassProg,'uLighting'),lid);
-   gl.uniform1i(gl.getUniformLocation(grassProg,'uGrayScene'),grayScene);
-   gl.uniform1f(gl.getUniformLocation(grassProg,'uWarmForest'),PERMANENT_WARMTH);
+   gl.useProgram(grassProg);
+   gl.uniformMatrix4fv(uniform(grassProg,'uMVP'),false,mvp);
+   gl.uniform3fv(uniform(grassProg,'uCenter'),middle);
+   gl.uniform1f(uniform(grassProg,'uTime'),t*.001);
+   gl.uniform1i(uniform(grassProg,'uLighting'),lid);
+   gl.uniform1i(uniform(grassProg,'uGrayScene'),grayScene);
+   gl.uniform1f(uniform(grassProg,'uWarmForest'),PERMANENT_WARMTH);
    gl.disable(gl.CULL_FACE);
-   gl.drawArraysInstanced(gl.TRIANGLES,0,6,grassCount);
+   drawVegetationTiles(grassTiles,6,planes,eye);
    gl.bindVertexArray(null);
  }
  if(showGrass&&wheatCount){
-   gl.useProgram(wheatProg);gl.bindVertexArray(wheatVAO);
-   gl.uniformMatrix4fv(gl.getUniformLocation(wheatProg,'uMVP'),false,mvp);
-   gl.uniform3fv(gl.getUniformLocation(wheatProg,'uCenter'),middle);
-   gl.uniform1f(gl.getUniformLocation(wheatProg,'uTime'),t*.001);
-   gl.uniform1i(gl.getUniformLocation(wheatProg,'uLighting'),lid);
+   gl.useProgram(wheatProg);
+   gl.uniformMatrix4fv(uniform(wheatProg,'uMVP'),false,mvp);
+   gl.uniform3fv(uniform(wheatProg,'uCenter'),middle);
+   gl.uniform1f(uniform(wheatProg,'uTime'),t*.001);
+   gl.uniform1i(uniform(wheatProg,'uLighting'),lid);
    gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
-   gl.drawArraysInstanced(gl.TRIANGLES,0,216,wheatCount);
+   drawVegetationTiles(wheatTiles,216,planes,eye);
    gl.bindVertexArray(null);
  }
 
@@ -1590,10 +1675,10 @@ function draw(t){
  // mountains and nearby objects naturally hide the rays behind them.
  if(sunRayCount && lid!==2){
    gl.useProgram(sunRayProg);gl.bindVertexArray(sunRayVAO);
-   gl.uniformMatrix4fv(gl.getUniformLocation(sunRayProg,'uMVP'),false,mvp);
-   gl.uniform3fv(gl.getUniformLocation(sunRayProg,'uCenter'),middle);
-   gl.uniform1f(gl.getUniformLocation(sunRayProg,'uTime'),t*.001);
-   gl.uniform1i(gl.getUniformLocation(sunRayProg,'uLighting'),lid);
+   gl.uniformMatrix4fv(uniform(sunRayProg,'uMVP'),false,mvp);
+   gl.uniform3fv(uniform(sunRayProg,'uCenter'),middle);
+   gl.uniform1f(uniform(sunRayProg,'uTime'),t*.001);
+   gl.uniform1i(uniform(sunRayProg,'uLighting'),lid);
    gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.drawArrays(gl.TRIANGLES,0,sunRayCount);
@@ -1630,6 +1715,62 @@ function initCamera(){
  orbitTarget=[32.2,minY+12,215.5];orbitDist=worldScale*.27;orbitYaw=.67;orbitPitch=.30;
  lastSafePosition=[cam[0],cam[2]];clampCamera();dirty=true;
 }
+let mobileNav=false,touchX=0,touchY=0,touchVertical=0;
+let stickPointer=null,lookPointer=null;
+const heldVertical=new Map();
+function resetTouch(){
+ stickPointer=null;lookPointer=null;touchX=0;touchY=0;touchVertical=0;heldVertical.clear();
+ $('touchKnob').style.transform='translate(-50%,-50%)';
+ for(const id of ['touchUp','touchDown'])$(id).classList.remove('held');
+}
+function updateTouchUI(){
+ $('touchMode').textContent=mode==='bird'?'Bird':mode==='walk'?'Walk':'Orbit';
+ $('touchActions').style.display=mode==='walk'?'none':'flex';
+ $('touchUp').textContent=mode==='orbit'?'+ Zoom':'↑ Up';
+ $('touchDown').textContent=mode==='orbit'?'− Zoom':'↓ Down';
+ $('touchUp').setAttribute('aria-label',mode==='orbit'?'Zoom in':'Fly up');
+ $('touchDown').setAttribute('aria-label',mode==='orbit'?'Zoom out':'Fly down');
+ if(mobileNav)$('legend').textContent=mode==='orbit'?'Joystick: pan · Drag: rotate · + / −: zoom':'Joystick: move · Drag scene: look'+(mode==='bird'?' · Up / Down: altitude':'');
+}
+function configureMobile(){
+ const selection=$('mobileMode').value;
+ const auto=window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints>0&&window.matchMedia('(hover: none)').matches);
+ mobileNav=selection==='on'||(selection==='auto'&&auto);
+ if(autoQuality){adaptiveQuality=mobileNav?.68:.85;frameAverage=17;qualityCheck=0;dirty=true;}
+ document.body.classList.toggle('mobile-nav',mobileNav);
+ resetTouch();updateTouchUI();
+}
+function bindTouch(){
+ configureMobile();
+ $('mobileMode').addEventListener('change',()=>{releaseLook();configureMobile();});
+ const stick=$('touchStick');
+ function steer(e){
+  const r=stick.getBoundingClientRect(),max=Math.max(12,Math.min(r.width,r.height)*.5-25);
+  let x=(e.clientX-r.left-r.width*.5)/max,y=(e.clientY-r.top-r.height*.5)/max;
+  const mag=Math.hypot(x,y);if(mag>1){x/=mag;y/=mag;}
+  const amount=mag<.12?0:1;
+  touchX=x*amount;touchY=-y*amount;
+  $('touchKnob').style.transform=`translate(-50%,-50%) translate(${x*max}px,${y*max}px)`;
+ }
+ stick.addEventListener('pointerdown',e=>{if(!active||stickPointer!==null)return;e.preventDefault();stickPointer=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}steer(e);});
+ stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();steer(e);}});
+ function stopStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;touchX=touchY=0;$('touchKnob').style.transform='translate(-50%,-50%)';}
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(event,stopStick);
+ for(const [id,direction] of [['touchUp',1],['touchDown',-1]]){
+  const el=$(id);
+  el.addEventListener('pointerdown',e=>{if(!active||mode==='walk')return;e.preventDefault();heldVertical.set(e.pointerId,direction);touchVertical=clamp([...heldVertical.values()].reduce((a,b)=>a+b,0),-1,1);el.classList.add('held');try{el.setPointerCapture(e.pointerId)}catch(_){} });
+  const stop=e=>{heldVertical.delete(e.pointerId);touchVertical=clamp([...heldVertical.values()].reduce((a,b)=>a+b,0),-1,1);el.classList.toggle('held',[...heldVertical.values()].includes(direction));};
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,stop);
+ }
+ $('touchMode').addEventListener('click',()=>setMode(mode==='bird'?'walk':mode==='walk'?'orbit':'bird'));
+ canvas.addEventListener('pointerdown',e=>{if(!active||e.pointerType==='mouse'||lookPointer!==null)return;e.preventDefault();lookPointer=e.pointerId;dragX=e.clientX;dragY=e.clientY;try{canvas.setPointerCapture(e.pointerId)}catch(_){} });
+ canvas.addEventListener('pointermove',e=>{if(!active||e.pointerType==='mouse'||e.pointerId!==lookPointer)return;e.preventDefault();const dx=e.clientX-dragX,dy=e.clientY-dragY;dragX=e.clientX;dragY=e.clientY;
+  if(mode==='orbit'){orbitYaw-=dx*.006;orbitPitch=clamp(orbitPitch+dy*.006,-1.43,1.43);}
+  else{yaw-=dx*.005;pitch=clamp(pitch-dy*.005,-1.47,1.47);}dirty=true;
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(e.pointerId===lookPointer)lookPointer=null;});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch();});
+}
 function setMode(next){
  if(!active)return;
  if(next==='walk'){
@@ -1644,7 +1785,7 @@ function setMode(next){
    orbitTarget=[32.2,minY+12,215.5];orbitDist=Math.max(worldScale*.28,20);
    releaseLook();
  }
- mode=next;moveSet.clear();ensureInsideWalkable();
+ mode=next;moveSet.clear();resetTouch();ensureInsideWalkable();
  for(const name of ['bird','walk','orbit']){
    $(name).classList.toggle('active',mode===name);
    $(name).setAttribute('aria-pressed',String(mode===name));
@@ -1655,16 +1796,31 @@ function setMode(next){
    :mode==='bird'
    ?'Bird: WASD fly · Mouse look · Space/E up · Q down · Shift fast'
    :'Walk: WASD move · Mouse look · Shift sprint · 2 Bird';
- dirty=true;
+ updateTouchUI();dirty=true;
 }
 function loop(t){
  requestAnimationFrame(loop);
- const dt=Math.min(.06,(t-last)/1000||0);last=t;
+ const elapsed=t-last;const dt=Math.min(.12,elapsed/1000||0);last=t;
+ if(elapsed>0&&elapsed<250)frameAverage=frameAverage*.94+elapsed*.06;
+ if(autoQuality&&active&&t-qualityCheck>1200){
+  qualityCheck=t;const ceiling=mobileNav?.82:.98,floor=mobileNav?.42:.50;
+  const previous=adaptiveQuality;
+  if(frameAverage>(mobileNav?38:24))adaptiveQuality=Math.max(floor,adaptiveQuality-.07);
+  else if(frameAverage<(mobileNav?22:18))adaptiveQuality=Math.min(ceiling,adaptiveQuality+.035);
+  if(Math.abs(previous-adaptiveQuality)>.001)dirty=true;
+ }
  if(!ready)return;
- if(active&&mode!=='orbit'&&moveSet.size){
-   const fb=(moveSet.has('KeyW')||moveSet.has('ArrowUp')?1:0)-(moveSet.has('KeyS')||moveSet.has('ArrowDown')?1:0);
-   const lr=(moveSet.has('KeyD')||moveSet.has('ArrowRight')?1:0)-(moveSet.has('KeyA')||moveSet.has('ArrowLeft')?1:0);
-   const up=(moveSet.has('KeyE')||moveSet.has('Space')?1:0)-(moveSet.has('KeyQ')?1:0);
+ if(active&&mobileNav&&mode==='orbit'&&(touchX||touchY||touchVertical)){
+   const [eye,target]=viewForMode(),forward=unit(sub(target,eye)),right=unit(cross(forward,[0,1,0]));
+   const horizontal=unit([forward[0],0,forward[2]]);
+   const delta=scale(add(scale(right,touchX),scale(horizontal,touchY)),dt*worldScale*.08);
+   const shifted=add(orbitTarget,delta);if(nearWalkableGround(shifted[0],shifted[2]))orbitTarget=shifted;
+   orbitDist=clamp(orbitDist*Math.exp(-touchVertical*dt*.9),worldScale*.025,worldScale*8);dirty=true;
+ }
+ if(active&&mode!=='orbit'&&(moveSet.size||(mobileNav&&(touchX||touchY||touchVertical)))){
+   const fb=clamp((moveSet.has('KeyW')||moveSet.has('ArrowUp')?1:0)-(moveSet.has('KeyS')||moveSet.has('ArrowDown')?1:0)+(mobileNav?touchY:0),-1,1);
+   const lr=clamp((moveSet.has('KeyD')||moveSet.has('ArrowRight')?1:0)-(moveSet.has('KeyA')||moveSet.has('ArrowLeft')?1:0)+(mobileNav?touchX:0),-1,1);
+   const up=clamp((moveSet.has('KeyE')||moveSet.has('Space')?1:0)-(moveSet.has('KeyQ')?1:0)+(mobileNav?touchVertical:0),-1,1);
    const fast=moveSet.has('ShiftLeft')||moveSet.has('ShiftRight')?2.4:1;
    const speed=worldScale*(mode==='bird'?.26:.115)*dt*fast;
    const len=Math.max(1,Math.hypot(fb,lr));
@@ -1682,34 +1838,25 @@ function loop(t){
    }
    ensureInsideWalkable(previousXZ);dirty=true;
  }
+ const interval=mobileNav?33:16;
  if(t-lastAnimatedFrame>=33)dirty=true;
- if(!dirty)return;dirty=false;lastAnimatedFrame=t;draw(t);
+ if(!dirty||t-lastAnimatedFrame<interval-1)return;dirty=false;lastAnimatedFrame=t;draw(t);
  if(t-lastHUD>160){const [eye]=viewForMode();$('coords').textContent='X '+eye[0].toFixed(0)+' · Y '+eye[1].toFixed(0)+' · Z '+eye[2].toFixed(0);lastHUD=t;}
 }
 function bindEvents(){
- $('enter').addEventListener('click',()=>{if(!ready)return;active=true;document.body.classList.add('entered');setMode('bird');dirty=true;});
+ bindTouch();
+ $('enter').addEventListener('click',()=>{if(!ready)return;active=true;document.body.classList.add('entered');setMode('bird');if(mobileNav){$('menu').classList.add('folded');$('fold').textContent='+';}dirty=true;});
  $('fold').addEventListener('click',()=>{const folded=$('menu').classList.toggle('folded');$('fold').textContent=folded?'+':'−';});
  for(const name of ['bird','walk','orbit'])$(name).addEventListener('click',()=>setMode(name));
  $('reset').addEventListener('click',()=>{initCamera();setMode('bird');releaseLook();});
- function goCave(depth){
-   setMode('walk');
-   cam=[CAVE.x+CAVE.nx*depth,CAVE.base+Math.max(1.7,Math.min(3.1,worldScale*.018)),CAVE.z+CAVE.nz*depth];
-   const target=cavePosition(0,CAVE.base+3.5,depth+8),f=unit(sub(target,cam));
-   yaw=Math.atan2(-f[0],-f[2]);pitch=Math.asin(clamp(f[1],-1,1));
-   lastSafePosition=[cam[0],cam[2]];ensureInsideWalkable();releaseLook();dirty=true;
- }
- $('caveView').addEventListener('click',()=>goCave(-2.2));
- $('caveWalk').addEventListener('click',()=>goCave(5.2));
  $('overview').addEventListener('click',()=>{setMode('orbit');orbitTarget=[32.2,minY+12,215.5];orbitDist=worldScale*.43;dirty=true;});
  $('topView').addEventListener('click',chooseTopView);
  $('frontView').addEventListener('click',chooseFrontView);
  $('lighting').addEventListener('change',e=>{lighting=e.target.value;dirty=true;});
- $('textureSource').addEventListener('change',e=>{textureSource=e.target.value;dirty=true;});
- $('quality').addEventListener('change',e=>{quality=Number(e.target.value);dirty=true;});
- $('grass').addEventListener('change',e=>{showGrass=e.target.value==='on';dirty=true;});
+ $('quality').addEventListener('change',e=>{autoQuality=e.target.value==='auto';if(autoQuality){adaptiveQuality=mobileNav?.68:.85;frameAverage=17;qualityCheck=0;}else quality=Number(e.target.value);dirty=true;});
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('pointerdown',e=>{
-   if(!active)return;
+   if(!active||e.pointerType!=='mouse')return;
    down=true;dragButton=e.button;dragX=e.clientX;dragY=e.clientY;
    try{canvas.setPointerCapture(e.pointerId)}catch(_e){}
    // Like Ganesha's Temple, left click locks the mouse for first-person look.
@@ -1717,10 +1864,10 @@ function bindEvents(){
      try{const promise=canvas.requestPointerLock();if(promise&&promise.catch)promise.catch(()=>{});}catch(_e){}
    }
  });
- canvas.addEventListener('pointerup',()=>{down=false;});
- canvas.addEventListener('pointercancel',()=>{down=false;});
+ canvas.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')down=false;});
+ canvas.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')down=false;});
  canvas.addEventListener('pointermove',e=>{
-   if(!active)return;
+   if(!active||e.pointerType!=='mouse')return;
    let dx=0,dy=0;
    if(document.pointerLockElement===canvas){dx=e.movementX;dy=e.movementY;}
    else if(down){dx=e.clientX-dragX;dy=e.clientY-dragY;dragX=e.clientX;dragY=e.clientY;}
@@ -1758,11 +1905,11 @@ function bindEvents(){
    if(e.code==='Digit3'){setMode('orbit');releaseLook();}
  });
  window.addEventListener('keyup',e=>moveSet.delete(e.code));
- window.addEventListener('blur',()=>{moveSet.clear();down=false;});
+ window.addEventListener('blur',()=>{moveSet.clear();down=false;resetTouch();});
  window.addEventListener('resize',()=>{dirty=true;});
 }
 async function main(){
- try{bindEvents();setup();const model=await unpack();upload(model);buildCaveEntrance();setProgress('Growing golden wheat meadow…',95);buildGrass(model);fillFormerRimWithLand(model);buildSunRays();initCamera();ready=true;
+ try{bindEvents();setup();const model=await unpack();upload(model);prepareGroupBounds(model);buildCaveEntrance();setProgress('Growing golden wheat meadow…',95);buildGrass(model);fillFormerRimWithLand(model);prepareVegetationTiles();buildSunRays();initCamera();ready=true;
  $('about').textContent=''; 
  setProgress('World ready. Select Enter.',100);$('enter').disabled=false;$('enter').textContent='Enter';
  requestAnimationFrame(loop);
